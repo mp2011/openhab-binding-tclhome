@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<thing:thing-descriptions bindingId="tclhome" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/thing-description/v1.0.0 https://openhab.org/schemas/thing-description-1.0.0.xsd">
+
+	<!-- ============================================================ -->
+	<!-- Account bridge -->
+	<!-- ============================================================ -->
+	<bridge-type id="account">
+		<label>TCL Home Account</label>
+		<description>TCL Home cloud account (same credentials as the TCL Home app)</description>
+
+		<config-description>
+			<parameter name="username" type="text" required="true">
+				<label>Username</label>
+				<description>E-mail / username of the TCL Home app account</description>
+			</parameter>
+			<parameter name="password" type="text" required="true">
+				<context>password</context>
+				<label>Password</label>
+			</parameter>
+			<parameter name="refreshInterval" type="integer" min="10" unit="s">
+				<label>Refresh Interval</label>
+				<description>Polling interval in seconds</description>
+				<default>60</default>
+			</parameter>
+			<parameter name="loginUrl" type="text">
+				<label>Login URL</label>
+				<default>https://pa.account.tcl.com/account/login?clientId=54148614</default>
+				<advanced>true</advanced>
+			</parameter>
+			<parameter name="cloudUrlsUrl" type="text">
+				<label>Cloud URLs Endpoint</label>
+				<default>https://prod-center.aws.tcljd.com/v3/global/cloud_url_get</default>
+				<advanced>true</advanced>
+			</parameter>
+			<parameter name="appId" type="text">
+				<label>App ID</label>
+				<default>wx6e1af3fa84fbe523</default>
+				<advanced>true</advanced>
+			</parameter>
+			<parameter name="iotEndpoint" type="text">
+				<label>AWS IoT Endpoint</label>
+				<description>Override of the AWS IoT data endpoint host. Empty = data-ats.iot.{region}.amazonaws.com</description>
+				<advanced>true</advanced>
+			</parameter>
+		</config-description>
+	</bridge-type>
+
+	<!-- ============================================================ -->
+	<!-- Split air conditioner -->
+	<!-- ============================================================ -->
+	<thing-type id="splitac">
+		<supported-bridge-type-refs>
+			<bridge-type-ref id="account"/>
+		</supported-bridge-type-refs>
+
+		<label>TCL Air Conditioner</label>
+		<description>TCL split air conditioner controlled through the TCL Home cloud</description>
+
+		<channels>
+			<channel id="power" typeId="power"/>
+			<channel id="mode" typeId="mode"/>
+			<channel id="target-temperature" typeId="target-temperature"/>
+			<channel id="current-temperature" typeId="current-temperature"/>
+			<channel id="outdoor-temperature" typeId="outdoor-temperature"/>
+			<channel id="fan-speed" typeId="fan-speed"/>
+			<channel id="fan-speed-7" typeId="fan-speed-7"/>
+			<channel id="vertical-swing" typeId="vertical-swing"/>
+			<channel id="horizontal-swing" typeId="horizontal-swing"/>
+			<channel id="sleep-mode" typeId="sleep-mode"/>
+			<channel id="eco" typeId="eco"/>
+			<channel id="ai-eco" typeId="ai-eco"/>
+			<channel id="heat-8c" typeId="heat-8c"/>
+			<channel id="health" typeId="health"/>
+			<channel id="anti-mildew" typeId="anti-mildew"/>
+			<channel id="display" typeId="display"/>
+			<channel id="beep" typeId="beep"/>
+			<channel id="soft-wind" typeId="soft-wind"/>
+			<channel id="fresh-air" typeId="fresh-air"/>
+			<channel id="fresh-air-strength" typeId="fresh-air-strength"/>
+			<channel id="generator-mode" typeId="generator-mode"/>
+			<channel id="self-clean" typeId="self-clean"/>
+			<channel id="tvoc-level" typeId="tvoc-level"/>
+			<channel id="tvoc-value" typeId="tvoc-value"/>
+			<channel id="online" typeId="online"/>
+			<channel id="raw-state" typeId="raw-state"/>
+		</channels>
+
+		<representation-property>deviceId</representation-property>
+
+		<config-description>
+			<parameter name="deviceId" type="text" required="true">
+				<label>Device ID</label>
+				<description>TCL device id (found automatically by discovery)</description>
+			</parameter>
+			<parameter name="minTemperature" type="integer" min="8" max="35">
+				<label>Minimum Temperature</label>
+				<default>16</default>
+				<advanced>true</advanced>
+			</parameter>
+			<parameter name="maxTemperature" type="integer" min="16" max="40">
+				<label>Maximum Temperature</label>
+				<default>31</default>
+				<advanced>true</advanced>
+			</parameter>
+			<parameter name="silentBeepOnPowerOn" type="boolean">
+				<label>Silent Power On</label>
+				<description>Disable the beep when turning the unit on</description>
+				<default>false</default>
+				<advanced>true</advanced>
+			</parameter>
+			<parameter name="removeUnsupportedChannels" type="boolean">
+				<label>Hide Unsupported Channels</label>
+				<description>Remove channels for features not reported by the device</description>
+				<default>true</default>
+				<advanced>true</advanced>
+			</parameter>
+		</config-description>
+	</thing-type>
+
+	<!-- ============================================================ -->
+	<!-- Channel types -->
+	<!-- ============================================================ -->
+	<channel-type id="power">
+		<item-type>Switch</item-type>
+		<label>Power</label>
+		<category>Switch</category>
+		<tags>
+			<tag>Switch</tag>
+			<tag>Power</tag>
+		</tags>
+	</channel-type>
+
+	<channel-type id="mode">
+		<item-type>String</item-type>
+		<label>Mode</label>
+		<category>Climate</category>
+		<tags>
+			<tag>Control</tag>
+			<tag>Mode</tag>
+		</tags>
+		<state>
+			<options>
+				<option value="AUTO">Auto</option>
+				<option value="COOL">Cool</option>
+				<option value="DRY">Dehumidification</option>
+				<option value="FAN">Fan</option>
+				<option value="HEAT">Heat</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="target-temperature">
+		<item-type>Number:Temperature</item-type>
+		<label>Target Temperature</label>
+		<category>Temperature</category>
+		<tags>
+			<tag>Setpoint</tag>
+			<tag>Temperature</tag>
+		</tags>
+		<state min="16" max="31" step="1" pattern="%.0f %unit%"/>
+	</channel-type>
+
+	<channel-type id="current-temperature">
+		<item-type>Number:Temperature</item-type>
+		<label>Indoor Temperature</label>
+		<category>Temperature</category>
+		<tags>
+			<tag>Measurement</tag>
+			<tag>Temperature</tag>
+		</tags>
+		<state readOnly="true" pattern="%.0f %unit%"/>
+	</channel-type>
+
+	<channel-type id="outdoor-temperature">
+		<item-type>Number:Temperature</item-type>
+		<label>Outdoor Unit Temperature</label>
+		<category>Temperature</category>
+		<tags>
+			<tag>Measurement</tag>
+			<tag>Temperature</tag>
+		</tags>
+		<state readOnly="true" pattern="%.0f %unit%"/>
+	</channel-type>
+
+	<channel-type id="fan-speed">
+		<item-type>String</item-type>
+		<label>Fan Speed</label>
+		<category>Fan</category>
+		<tags>
+			<tag>Control</tag>
+			<tag>Speed</tag>
+		</tags>
+		<state>
+			<options>
+				<option value="AUTO">Auto</option>
+				<option value="MUTE">Mute</option>
+				<option value="LOW">Low</option>
+				<option value="MID_LOW">Mid-low</option>
+				<option value="MEDIUM">Medium</option>
+				<option value="MID_HIGH">Mid-high</option>
+				<option value="HIGH">High</option>
+				<option value="STRONG">Strong (turbo)</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="fan-speed-7">
+		<item-type>String</item-type>
+		<label>Fan Speed (7 Gear)</label>
+		<category>Fan</category>
+		<tags>
+			<tag>Control</tag>
+			<tag>Speed</tag>
+		</tags>
+		<state>
+			<options>
+				<option value="AUTO">Auto</option>
+				<option value="1">1</option>
+				<option value="2">2</option>
+				<option value="3">3</option>
+				<option value="4">4</option>
+				<option value="5">5</option>
+				<option value="6">6</option>
+				<option value="TURBO">Turbo</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="vertical-swing">
+		<item-type>String</item-type>
+		<label>Up/Down Air Flow</label>
+		<state>
+			<options>
+				<option value="SWING">Up and down swing</option>
+				<option value="SWING_UP">Upwards swing</option>
+				<option value="SWING_DOWN">Downwards swing</option>
+				<option value="TOP">Top fix</option>
+				<option value="UPPER">Upper fix</option>
+				<option value="MIDDLE">Middle fix</option>
+				<option value="LOWER">Lower fix</option>
+				<option value="BOTTOM">Bottom fix</option>
+				<option value="NOT_SET">Not set</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="horizontal-swing">
+		<item-type>String</item-type>
+		<label>Left/Right Air Flow</label>
+		<state>
+			<options>
+				<option value="SWING">Left and right swing</option>
+				<option value="SWING_LEFT">Left swing</option>
+				<option value="SWING_MIDDLE">Middle swing</option>
+				<option value="SWING_RIGHT">Right swing</option>
+				<option value="LEFT">Left fix</option>
+				<option value="CENTER_LEFT">Center-left fix</option>
+				<option value="MIDDLE">Middle fix</option>
+				<option value="CENTER_RIGHT">Center-right fix</option>
+				<option value="RIGHT">Right fix</option>
+				<option value="NOT_SET">Not set</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="sleep-mode">
+		<item-type>String</item-type>
+		<label>Sleep Mode</label>
+		<state>
+			<options>
+				<option value="OFF">Off</option>
+				<option value="STANDARD">Standard</option>
+				<option value="ELDERLY">Elderly</option>
+				<option value="CHILD">Child</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="eco">
+		<item-type>Switch</item-type>
+		<label>ECO</label>
+	</channel-type>
+
+	<channel-type id="ai-eco">
+		<item-type>Switch</item-type>
+		<label>AI ECO</label>
+	</channel-type>
+
+	<channel-type id="heat-8c">
+		<item-type>Switch</item-type>
+		<label>8°C Heating</label>
+		<description>Frost protection heating</description>
+	</channel-type>
+
+	<channel-type id="health">
+		<item-type>Switch</item-type>
+		<label>Health (Ionizer)</label>
+	</channel-type>
+
+	<channel-type id="anti-mildew">
+		<item-type>Switch</item-type>
+		<label>Drying / Anti-mildew</label>
+	</channel-type>
+
+	<channel-type id="display">
+		<item-type>Switch</item-type>
+		<label>Display Light</label>
+	</channel-type>
+
+	<channel-type id="beep">
+		<item-type>Switch</item-type>
+		<label>Beep</label>
+		<description>Acknowledge beep of the indoor unit</description>
+	</channel-type>
+
+	<channel-type id="soft-wind">
+		<item-type>Switch</item-type>
+		<label>Soft Wind</label>
+	</channel-type>
+
+	<channel-type id="fresh-air">
+		<item-type>Switch</item-type>
+		<label>Fresh Air</label>
+	</channel-type>
+
+	<channel-type id="fresh-air-strength">
+		<item-type>String</item-type>
+		<label>Fresh Air Strength</label>
+		<state>
+			<options>
+				<option value="AUTO">Auto</option>
+				<option value="1">1</option>
+				<option value="2">2</option>
+				<option value="3">3</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="generator-mode">
+		<item-type>String</item-type>
+		<label>Generator Mode</label>
+		<description>Power limitation when running on a generator</description>
+		<state>
+			<options>
+				<option value="NONE">Not set</option>
+				<option value="L1">L1 30%</option>
+				<option value="L2">L2 50%</option>
+				<option value="L3">L3 70%</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="self-clean">
+		<item-type>Switch</item-type>
+		<label>Self Clean</label>
+		<description>Start (ON) or stop (OFF) self cleaning. Starting turns the unit off.</description>
+	</channel-type>
+
+	<channel-type id="tvoc-level" advanced="true">
+		<item-type>Number</item-type>
+		<label>TVOC Level</label>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="tvoc-value" advanced="true">
+		<item-type>Number</item-type>
+		<label>TVOC Value</label>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="online">
+		<item-type>Switch</item-type>
+		<label>Online</label>
+		<description>Device connected to the TCL cloud</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="raw-state" advanced="true">
+		<item-type>String</item-type>
+		<label>Raw State</label>
+		<description>Full JSON state reported by the device (diagnostics)</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+</thing:thing-descriptions>
